@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0712">
+  <title>Tabu Azərbaycan - Mobil Tabu Oyunu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- 1. GİRİŞ EKRANI (MAIN MENU SCREEN) -->
+    <div id="screen-home" class="screen active">
+      <div class="panel">
+        <div class="title-container">
+          <div class="logo-icon">🗣️</div>
+          <h1>Tabu Azərbaycan</h1>
+          <div class="subtitle">Dostlarınızla əyləncəli anlar keçirin!</div>
+        </div>
+
+        <div class="settings-group">
+          <h2>Komandalar</h2>
+          <div class="input-row">
+            <div class="team-input-wrapper">
+              <span class="team-icon">🔵</span>
+              <input type="text" id="input-team-1" value="Göy Komanda" placeholder="1. Komanda Adı">
+            </div>
+            <div class="team-input-wrapper">
+              <span class="team-icon">🔴</span>
+              <input type="text" id="input-team-2" value="Qırmızı Komanda" placeholder="2. Komanda Adı">
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="label-container">
+            <label for="game-time">Mərhələ Vaxtı</label>
+            <span class="value-badge" id="val-time">60 saniyə</span>
+          </div>
+          <div class="number-stepper">
+            <button class="stepper-btn" onclick="adjustTime(-10)">-</button>
+            <div class="stepper-val" id="display-time">60s</div>
+            <button class="stepper-btn" onclick="adjustTime(10)">+</button>
+          </div>
+          <div class="presets">
+            <button class="preset-btn" onclick="setTimePreset(45)">45s</button>
+            <button class="preset-btn active" id="preset-60" onclick="setTimePreset(60)">60s</button>
+            <button class="preset-btn" onclick="setTimePreset(90)">90s</button>
+            <button class="preset-btn" onclick="setTimePreset(120)">120s</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="label-container">
+            <label for="game-score">Qalibiyyət Xalı</label>
+            <span class="value-badge" id="val-score">15 xal</span>
+          </div>
+          <div class="number-stepper">
+            <button class="stepper-btn" onclick="adjustScore(-5)">-</button>
+            <div class="stepper-val" id="display-score">15</div>
+            <button class="stepper-btn" onclick="adjustScore(5)">+</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="label-container">
+            <label for="game-passes">Pas Limiti</label>
+            <span class="value-badge" id="val-passes">3 pas</span>
+          </div>
+          <div class="number-stepper">
+            <button class="stepper-btn" onclick="adjustPasses(-1)">-</button>
+            <div class="stepper-val" id="display-passes">3</div>
+            <button class="stepper-btn" onclick="adjustPasses(1)">+</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2>Söz Kateqoriyaları</h2>
+          <div class="categories-grid" id="categories-container">
+            <!-- Dynamically populated categories -->
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2>Əlavə Qaydalar</h2>
+
+          <div class="switch-container settings-row" style="margin-bottom: 12px;">
+            <label for="switch-penalty-taboo">Tabu xal azaldır (-1)</label>
+            <label class="switch">
+              <input type="checkbox" id="switch-penalty-taboo" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-container settings-row">
+            <label for="switch-penalty-pass">Pas xal azaldır (-1)</label>
+            <label class="switch">
+              <input type="checkbox" id="switch-penalty-pass">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn" id="btn-start-game" onclick="startGame()">
+          🎮 Oyuna Başla!
+        </button>
+      </div>
+
+      <div class="footer-info">
+        Tabu Azərbaycan v1.0 • Antigravity tərəfindən sevgi ilə yaradıldı
+      </div>
+    </div>
+
+    <!-- 2. HAZIRLIQ EKRANI (READY SCREEN FOR TEAM SHIFT) -->
+    <div id="screen-ready" class="screen">
+      <div class="panel" style="flex-grow: 1;">
+        <div class="game-header">
+          <div style="font-family: var(--font-title); font-weight: bold; font-size: 1.1rem; color: var(--text-muted);">
+            NÖVBƏTİ RAUND
+          </div>
+          <button class="mute-btn" onclick="toggleMute()">🔊</button>
+        </div>
+
+        <div class="ready-info">
+          <div class="ready-team-indicator">
+            Növbə sənindir:<br>
+            <span class="ready-team-badge" id="ready-team-name">Göy Komanda</span>
+          </div>
+          <div class="logo-icon" style="font-size: 4rem;">📱</div>
+          <p
+            style="color: var(--text-muted); text-align: center; font-size: 0.95rem; line-height: 1.5; max-width: 300px;">
+            Telefonu izah edəcək oyunçuya verin. Digər komanda isə tabu sözlərin deyilmədiyinə nəzarət etməlidir.
+          </p>
+
+          <div class="standings-quick">
+            <h3
+              style="font-size: 0.95rem; margin-bottom: 8px; text-transform: uppercase; font-family: var(--font-title);">
+              Ümumi Xallar:
+            </h3>
+            <div class="standings-row">
+              <span id="standings-team1-name" style="font-weight: 600;">Göy</span>
+              <span id="standings-team1-score"
+                style="font-family: var(--font-title); font-weight: 800; color: #a29bfe;">0 xal</span>
+            </div>
+            <div class="standings-row">
+              <span id="standings-team2-name" style="font-weight: 600;">Qırmızı</span>
+              <span id="standings-team2-score"
+                style="font-family: var(--font-title); font-weight: 800; color: #e84393;">0 xal</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" onclick="startRound()">
+          🚀 Raundu Başla!
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. OYUN EKRANI (ACTIVE GAME PLAY SCREEN WITH CARD) -->
+    <div id="screen-game" class="screen">
+      <div class="panel" style="flex-grow: 1; position: relative;">
+        <!-- Pause overlay -->
+        <div id="pause-overlay" class="overlay">
+          <div class="overlay-title">Oyun Dayandıdırıldı ⏸️</div>
+          <p style="color: var(--text-muted); margin-bottom: 10px;">Davam etməyə hazırsınız?</p>
+          <button class="btn" style="width: 180px;" onclick="togglePause()">Davam Et</button>
+          <button class="btn btn-secondary" style="width: 180px;" onclick="confirmQuit()">Oyundan Çıx</button>
+        </div>
+
+        <div class="game-header">
+          <div class="score-hud">
+            <span class="hud-team-name" id="game-active-team">Göy Komanda</span>
+            <span class="hud-score" id="game-current-team-score">0 xal</span>
+          </div>
+
+          <!-- Circular SVG Countdown Timer -->
+          <div class="timer-container" onclick="togglePause()">
+            <svg class="timer-svg">
+              <circle class="timer-track" cx="40" cy="40" r="35"></circle>
+              <circle class="timer-progress" id="timer-bar" cx="40" cy="40" r="35"></circle>
+            </svg>
+            <div class="timer-text" id="timer-display">60</div>
+          </div>
+
+          <button class="mute-btn" onclick="toggleMute()">🔊</button>
+        </div>
+
+        <!-- 3D Card Area -->
+        <div class="card-wrapper">
+          <div class="game-card" id="active-card">
+            <div class="card-target-box">
+              <div class="target-word" id="target-word">TELEFON</div>
+            </div>
+            <div class="card-taboo-box">
+              <ul class="taboo-word-list">
+                <li class="taboo-word">Zəng</li>
+                <li class="taboo-word">Mobil</li>
+                <li class="taboo-word">Ekran</li>
+                <li class="taboo-word">Şəkil</li>
+                <li class="taboo-word">İnternet</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Active Custom Controls -->
+        <div class="game-controls">
+          <button class="btn-game btn-game-wrong" onclick="handleWrong()" id="btn-game-wrong">
+            🚨 Tabu!
+          </button>
+          <button class="btn-game btn-game-correct" onclick="handleCorrect()" id="btn-game-correct">
+            ✅ Düzgün
+          </button>
+          <button class="btn-game btn-game-pass" onclick="handlePass()" id="btn-game-pass">
+            🔄 Pas <span class="pass-badge" id="hud-passes-left">3 limitsiz</span>
+          </button>
+        </div>
+
+        <div class="hud-actions">
+          <span class="card-index" id="elapsed-card-count">Söz: 1</span>
+          <button class="btn-secondary" style="font-size: 0.8rem; padding: 4px 10px; border-radius: 8px;"
+            onclick="togglePause()">
+            ⏸️ Dayandır
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. APARICI RAUND RAUND SİMULASİYASI (ROUND REVIEW SCREEN) -->
+    <div id="screen-review" class="screen">
+      <div class="panel" style="flex-grow: 1;">
+        <div class="review-title">
+          <h2 id="review-title-text" style="border: none; margin-bottom: 4px;">Raund Başa Çatdı!</h2>
+          <div class="subtitle" id="review-subtitle">Göy Komanda nəticələri</div>
+        </div>
+
+        <div class="review-stats">
+          <div class="stat-box">
+            <div class="stat-val correct" id="review-stat-correct">0</div>
+            <div class="stat-label">Düzgün</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val wrong" id="review-stat-wrong">0</div>
+            <div class="stat-label">Tabu</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val pass" id="review-stat-pass">0</div>
+            <div class="stat-label">Pas</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1rem; text-transform: uppercase;">Bu mərhələdə izah edilənlər:</h3>
+
+        <div class="log-container" id="review-log-list">
+          <!-- Dynamically populated words played -->
+        </div>
+
+        <button class="btn" style="width: 100%; margin-top: auto;" onclick="nextRoundReady()">
+          👉 Növbəti Komandaya Ver
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. OYUN BİTDİ EKRANI (GAME OVER SCREEN) -->
+    <div id="screen-gameover" class="screen">
+      <div class="panel" style="flex-grow: 1;">
+        <div class="victory-card">
+          <div class="celebration-emoji">🏆</div>
+          <div class="winner-text" id="gameover-winner-name">Göy Komanda!</div>
+          <p style="font-size: 1.1rem; font-weight: 600; color: var(--text-muted);">
+            Böyük Zəfər! Təbriklər!
+          </p>
+
+          <div class="score-summary-box">
+            <div class="score-card-row winner" id="row-winner-final">
+              <span class="team-card-label" id="final-winner-name">Göy Komanda</span>
+              <span class="team-card-score" id="final-winner-score">15</span>
+            </div>
+            <div class="score-card-row" id="row-loser-final">
+              <span class="team-card-label" id="final-loser-name">Qırmızı Komanda</span>
+              <span class="team-card-score" id="final-loser-score">12</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; width: 100%; gap: 10px;">
+            <button class="btn" onclick="restartGame()">
+              🔄 Yenidən Oyna
+            </button>
+            <button class="btn btn-secondary" onclick="backToHome()">
+              🏠 Ana Menyuyunu Aç
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Import JavaScript Files -->
+  <script src="words.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
